@@ -1,0 +1,10 @@
+# Prevent directory listing
+Options -Indexes
+
+# Protect config directory
+<FilesMatch "^\.ht">
+    Require all denied
+</FilesMatch>
+
+# Redirect to login if not authenticated
+# (Will add rules for protected folders)
