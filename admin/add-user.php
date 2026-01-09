@@ -48,9 +48,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
                 $success .= "<strong>Username:</strong> $username<br>";
                 $success .= "<strong>Password:</strong> $password<br>";
                 $success .= "<em>User should change this password after first login.</em>";
+                // Clear form fields
+                
+                //  header('Location: users.php?add_success=1&username=' . urlencode($username));
+                // exit();
             }
+
+             // Redirect to users page
+                // header('Location: users.php?success=1');
+                // exit();
         } catch (Exception $e) {
             $error = "Error adding user: " . $e->getMessage();
+            // header('Location: users.php?error=1&error_msg=' . urlencode('Error adding user: ' . $e->getMessage()));
+            // exit();
         }
     }
 }

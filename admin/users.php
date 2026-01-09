@@ -13,11 +13,17 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
         $stmt = $db->query("DELETE FROM users WHERE id = :id AND role != 'admin'");
         if ($db->execute($stmt, ['id' => $userId])) {
             $success = "User deleted successfully!";
+            header('Location: users.php?delete_success=1');
+            exit();
         } else {
             $error = "Failed to delete user!";
+            header('Location: users.php?error=1&error_msg=' . urlencode('Failed to delete user!'));
+            exit();
         }
     } else {
         $error = "You cannot delete your own account!";
+        header('Location: users.php?error=1&error_msg=' . urlencode('You cannot delete your own account!'));
+        exit();
     }
 }
 

@@ -17,9 +17,8 @@ $error = '';
 $success = '';
 
 // Get user data
-$db->query("SELECT * FROM users WHERE id = :id");
-$db->bind(':id', $userId);
-$user = $db->single();
+$stmt = $db->query("SELECT * FROM users WHERE id = :id");
+$user = $db->fetch($stmt, ['id' => $userId]);
 
 if (!$user) {
     header('Location: users.php');
@@ -39,43 +38,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_user'])) {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Please enter a valid email address!';
     } else {
-        try {
-            // Update user
-            $db->query("UPDATE users SET name = :name, email = :email, role = :role WHERE id = :id");
-            
-            $db->bind(':name', $name);
-            $db->bind(':email', $email);
-            $db->bind(':role', $role);
-            $db->bind(':id', $userId);
-            
-            if ($db->execute()) {
-                // Reset password if requested
-                if ($resetPassword) {
-                    $newPassword = generatePassword(8);
-                    $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+        // Check if email already exists for another user
+        $stmt = $db->query("SELECT id FROM users WHERE email = :email AND id != :id");
+        $existingUser = $db->fetch($stmt, [
+            ':email' => $email,
+            ':id' => $userId
+        ]);
+        
+        if ($existingUser) {
+            $error = "This email is already registered to another user!";
+        } else {
+            try {
+                // Update user
+                $stmt = $db->query("UPDATE users SET name = :name, email = :email, role = :role WHERE id = :id");
+                
+                $result = $db->execute($stmt, [
+                    ':name' => $name,
+                    ':email' => $email,
+                    ':role' => $role,
+                    ':id' => $userId
+                ]);
+                
+                if ($result) {
+                    // Reset password if requested
+                    if ($resetPassword) {
+                        $newPassword = generatePassword(8);
+                        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+                        
+                        $stmt = $db->query("UPDATE users SET password = :password WHERE id = :id");
+                        $db->execute($stmt, [
+                            ':password' => $hashedPassword,
+                            ':id' => $userId
+                        ]);
+                        
+                        $success = "User updated successfully!<br>";
+                        $success .= "<strong>New Password:</strong> $newPassword<br>";
+                        $success .= "<em>User should change this password after next login.</em>";
+                    } else {
+                        $success = "User updated successfully!";
+                    }
                     
-                    $db->query("UPDATE users SET password = :password WHERE id = :id");
-                    $db->bind(':password', $hashedPassword);
-                    $db->bind(':id', $userId);
-                    $db->execute();
-                    
-                    $success = "User updated successfully!<br>";
-                    $success .= "<strong>New Password:</strong> $newPassword<br>";
-                    $success .= "<em>User should change this password after next login.</em>";
-                } else {
-                    $success = "User updated successfully!";
+                    // Refresh user data
+                    $stmt = $db->query("SELECT * FROM users WHERE id = :id");
+                    $user = $db->fetch($stmt, ['id' => $userId]);
+    //                 header('Location: users.php?edit_success=1&username=' . urlencode($name));
+    // exit();
                 }
+            } catch (Exception $e) {
+                $error = "Error updating user: " . $e->getMessage();
+                // header('Location: users.php?error=1&error_msg=' . urlencode('Error updating user: ' . $e->getMessage()));
+                // exit();
             }
-        } catch (Exception $e) {
-            $error = "Error updating user: " . $e->getMessage();
         }
     }
 }
 
-// Set page title
 $pageTitle = "Edit User";
-
-// Start output buffering for content
 ob_start();
 ?>
 

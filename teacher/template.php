@@ -118,10 +118,11 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     </a>
 </li>
                 <li class="nav-item mt-4">
-                    <a class="nav-link" href="../logout.php">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
-                </li>
+    <a class="nav-link logout-link" href="#" 
+       onclick="confirmLogout('<?php echo SITE_URL; ?>')">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</li>
             </ul>
         </div>
     </div>
@@ -134,13 +135,22 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <h4 class="mb-0"><?php echo $pageTitle ?? 'Teacher Dashboard'; ?></h4>
                 <div>
                     <span class="me-3">Welcome, <?php echo htmlspecialchars($auth->getUserName()); ?></span>
-                    <a href="../logout.php" class="btn btn-outline-secondary btn-sm">
+                    <a href="#"
+                    onclick="confirmLogout('<?php echo SITE_URL; ?>')"
+                    class="btn btn-outline-secondary btn-sm">
                         <i class="fas fa-sign-out-alt me-1"></i> Logout
                     </a>
+                    
                 </div>
             </div>
         </nav>
         
+
+
+
+
+
+
         <!-- Dynamic Content -->
         <div class="content-area">
             <?php echo $content ?? 'No content provided'; ?>
@@ -148,5 +158,57 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     </div>
     
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Logout Confirmation Function
+function confirmLogout(baseUrl) {
+    // Create custom modal for logout confirmation
+    const modalHTML = `
+        <div class="modal fade" id="logoutModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-sign-out-alt text-warning me-2"></i>
+                            Confirm Logout
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-question-circle fa-3x text-warning mb-3"></i>
+                            <h5>Are you sure you want to logout?</h5>
+                            <p class="text-muted">You will need to login again to access the system.</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i> Cancel
+                        </button>
+                        <a href="${baseUrl}logout.php" class="btn btn-warning">
+                            <i class="fas fa-sign-out-alt me-2"></i> Yes, Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add modal to body if not already exists
+    if (!document.getElementById('logoutModal')) {
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+    
+    // Show the modal
+    const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
+    logoutModal.show();
+    
+    // Clean up modal after it's hidden
+    document.getElementById('logoutModal').addEventListener('hidden.bs.modal', function() {
+        this.remove();
+    });
+    
+    return false;
+}
+    </script>
 </body>
 </html>
